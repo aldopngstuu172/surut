@@ -2,42 +2,163 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>SURUT – Digital twin 3D Citarum Hulu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURUT · Digital Twin Citarum Hulu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="../style.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/topo3d.js"></script>
 <script src="data/replay.js"></script>
+<script src="data/genangan.js"></script>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#0e1a24;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#fff}
-#c{position:absolute;inset:0}
-.hud{position:absolute;background:rgba(10,22,32,.78);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;backdrop-filter:blur(4px)}
-#judul{top:16px;left:16px;width:440px}
-#judul h1{margin:0;font-size:20px;letter-spacing:.4px}
-#judul p{margin:4px 0 0;font-size:12.5px;opacity:.8;line-height:1.45}
-#info{top:16px;right:16px;width:300px;font-size:13px}
-#info .w{font-size:12px;opacity:.75}
-#info .v{font-size:26px;font-weight:700;margin:2px 0 6px}
-.row{display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid rgba(255,255,255,.1)}
-.row b{font-variant-numeric:tabular-nums}
-.stat{display:inline-block;font-weight:700;font-size:12.5px;padding:2px 9px;border-radius:12px}
-#waktu{left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:14px;font-size:13px}
-#waktu input{flex:1;accent-color:#5aa0ec}
-#waktu button{background:#1f6fd1;border:none;color:#fff;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
-#leg{left:16px;bottom:74px;width:300px;font-size:12px}
-.ramp{height:9px;border-radius:5px;background:linear-gradient(90deg,#d6e6f8,#7fb0e6,#2f78cc,#0d3f86);margin:6px 0 3px}
-.lab{position:absolute;font-size:12px;font-weight:600;color:#fff;background:rgba(10,22,32,.75);padding:2px 7px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%);pointer-events:none;border:1px solid rgba(255,255,255,.2)}
-.lab.kecil{font-weight:400;font-size:10.5px;opacity:.85;transform:translate(-50%,-150%)}
+.ubin-baris{padding:18px 0}
+.maket{display:grid;grid-template-columns:1fr 330px;gap:14px;padding-bottom:44px}
+.panggung{position:relative;height:600px;border:1px solid var(--garis);border-radius:var(--r);overflow:hidden;background:#eef2ec}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.alat{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3}
+.waktu{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.94);border:1px solid var(--garis);border-radius:8px;padding:8px 12px;font-size:13px}
+.waktu input{flex:1;accent-color:var(--hijau)}
+.waktu b{min-width:250px;text-align:right}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.lab{position:absolute;font-size:11.5px;font-weight:700;color:var(--ink);background:#fff;padding:2px 8px;border-radius:999px;white-space:nowrap;transform:translate(-50%,-130%);border:1px solid var(--garis);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.lab.kecil{font-weight:500;font-size:10.5px;color:var(--ink2);transform:translate(-50%,-150%);box-shadow:none}
+.tanpa-label #labels{display:none}
+.samping{display:grid;gap:14px;align-content:start}
+.samping small.atas{display:block;font-size:11.5px;color:var(--redup)}
+.v{font-size:28px;font-weight:700;margin:4px 0 8px}
+.baris{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--garis2);font-size:13px}
+.baris b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ramp{height:9px;border-radius:5px;background:linear-gradient(90deg,#d6e6f8,#7fb0e6,#2f78cc,#0d3f86);margin:8px 0 3px}
+.catatan{font-size:12px;color:var(--redup);margin-top:8px;line-height:1.5}
+#peta-kecil{height:210px;border-radius:8px;border:1px solid var(--garis)}
+/* mode foto untuk tangkapan layar: ?foto=1 */
+.foto .situs,.foto .kepala,.foto footer,.foto section,.foto #ubin,.foto .samping,.foto .alat,.foto .waktu{display:none!important}
+.foto .isi{max-width:none;padding:0}.foto .maket{display:block;padding:0}.foto .panggung{height:100vh;border:0;border-radius:0}
+@media (max-width:980px){.maket{grid-template-columns:1fr}.panggung{height:480px}.waktu b{min-width:0}}
+@media (max-width:640px){.panggung{height:430px}.waktu{flex-wrap:wrap}.waktu b{width:100%;text-align:left}}
 </style>
+<script>if (new URLSearchParams(location.search).has('foto')) document.documentElement.classList.add('foto');</script>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body>
-<canvas id="c"></canvas>
-<div id="labels"></div>
-<div class="hud" id="judul"><h1>SURUT · Digital twin Citarum Hulu</h1>
-<p>Topografi FABDEM 30 m (tinggi dilebihkan 4×). Ruas Majalaya–Dayeuhkolot diwarnai debit keluaran PINN parametrik tiap jam; tiang di Dayeuhkolot menunjukkan TMA prakiraan terhadap ambang FFWS. Replay prakiraan terbit 10 April 2026 pukul 05.00.</p></div>
-<div class="hud" id="info"></div>
-<div class="hud" id="leg"><b>Debit di ruas sungai</b><div class="ramp"></div><div style="display:flex;justify-content:space-between;opacity:.8"><span>50</span><span>150</span><span>250</span><span>350 m³/s</span></div>
-<div style="margin-top:8px;opacity:.85">Tiang TMA: dasar 4,5 m; cincin = ambang FFWS.</div><div style="margin-top:4px;opacity:.85">Garis abu-abu: Dayeuhkolot → Nanjung (di luar ruas model).</div></div>
-<div class="hud" id="waktu"><button id="play">▶ Putar</button><span>Jam setelah terbit</span><input type="range" id="sl" min="1" max="168"><b id="jlbl" style="min-width:240px;text-align:right"></b></div>
+<body data-akar="../" data-hal="digitaltwin">
+
+<div class="kepala"><div class="isi">
+  <div class="kiri"><div class="remah">Digital twin 3D</div>
+    <h1>Citarum Hulu · Majalaya–Dayeuhkolot</h1>
+    <p>Topografi FABDEM 30 m dengan tinggi dilebihkan 4 kali. Ruas sungai diwarnai debit keluaran PINN tiap jam, dan tiang di Dayeuhkolot menunjukkan TMA prakiraan terhadap ambang FFWS. Replay prakiraan terbit Jumat, 10 April 2026 pukul 05.00.</p></div>
+  <div class="kotak-kecil"><small>Pos Dayeuhkolot</small><b id="koord"></b></div>
+  <div class="kotak-kecil"><small>Ambang Kritis</small><b id="ambang"></b></div>
+</div></div>
+
+<div class="isi">
+  <div class="kisi k6 ubin-baris" id="ubin"></div>
+  <div class="maket">
+    <div class="panggung" id="panggung">
+      <canvas id="c"></canvas>
+      <div id="labels"></div>
+      <div class="alat">
+        <div class="segmen" id="momen"><button data-m="awal">Saat terbit</button><button data-m="puncak">Puncak</button><button data-m="surut">Mulai surut</button></div>
+        <div class="segmen"><button id="play">Putar</button><button id="ulang">Atur ulang</button><button id="tlabel" class="gelap on">Label</button></div>
+      </div>
+      <div class="waktu"><span>Jam setelah terbit</span><input type="range" id="sl" min="1" max="168"><b id="jlbl"></b></div>
+    </div>
+    <div class="samping">
+      <div class="kartu" id="info"></div>
+      <div class="kartu"><small class="atas">Maket 3D · seret untuk memutar, scroll untuk zoom</small>
+        <div style="margin-top:8px;font-weight:700;font-size:13px">Debit di ruas sungai</div>
+        <div class="ramp"></div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--redup)"><span>50</span><span>150</span><span>250</span><span>350 m³/s</span></div>
+        <div class="catatan">Tiang TMA mulai dari 4,5 m. Cincin kuning, oranye, dan merah adalah ambang Peringatan 1, Peringatan 2, dan Kritis. Garis abu-abu adalah Dayeuhkolot ke Nanjung, di luar ruas model.</div>
+        <div id="peta-kecil" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="bagian putih"><div class="isi">
+  <div class="alis">Sumber data</div><h2>Empat sumber data utama</h2>
+  <p class="pengantar">Klik tiap bagian untuk melihat isi data, kelebihan, dan keterbatasannya. Dua bagian terakhir adalah saran pengembangan.</p>
+  <div class="sumber-kisi"><div class="kisi k3" id="sumber"></div><div class="kartu rinci" id="rinci"></div></div>
+</div></section>
+
+<section class="bagian"><div class="isi">
+  <div class="alis">Yang berjalan tiap jam</div><h2>Lapisan tambahan di atas FFWS</h2>
+  <p class="pengantar">SURUT tidak memasang alat baru di sungai. Semua langkah memakai data pos yang sudah ada dan berjalan di server kecil tanpa GPU.</p>
+  <div class="kisi k5">
+    <div class="kartu langkah"><div class="no">01 · Data</div><h3>Ambil TMA dan hujan terbaru</h3><p>Dari pos AWLR dan ARR BBWS Citarum, lalu dicek mutunya.</p></div>
+    <div class="kartu langkah"><div class="no">02 · Updating</div><h3>Samakan model dengan TMA teramati</h3><p>Keadaan model disesuaikan sebelum prakiraan diterbitkan.</p></div>
+    <div class="kartu langkah"><div class="no">03 · PINN</div><h3>Hitung 50 skenario hujan</h3><p>1.200 anggota ensemble hanya butuh 0,14 detik di CPU.</p></div>
+    <div class="kartu langkah"><div class="no">04 · Dashboard</div><h3>Peluang, waktu, durasi, genangan</h3><p>Dibuka petugas BBWS dan BPBD untuk menimbang tindakan.</p></div>
+    <div class="kartu langkah"><div class="no">05 · Pesan</div><h3>WhatsApp RW, masjid, sirine, SMS</h3><p>Kader RT meneruskan pesan bila listrik padam.</p></div>
+  </div>
+</div></section>
+
+<section class="bagian putih"><div class="isi">
+  <div class="alis">Risiko dan mitigasi</div><h2>Tujuh risiko penerapan</h2>
+  <p class="pengantar">Klik baris untuk melihat mitigasinya.</p>
+  <div class="label-kolom"><span>Risiko</span><span>Kemungkinan</span><span>Dampak</span><span></span></div>
+  <div class="risiko" id="risiko"></div>
+</div></section>
+
+<script src="../situs.js"></script>
+<script>
+// ---------- angka ringkasan ----------
+const R = window.REPLAY, G = window.GENANGAN, A = R.ambang;
+const f1 = x => x.toFixed(1).replace('.', ','), f2 = x => x.toFixed(2).replace('.', ',');
+const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const t0 = new Date(R.terbit.replace(' ', 'T')), jamKe = k => new Date(t0.getTime() + k*3600e3);
+const q = (arr, p) => { const s = [...arr].sort((a,b) => a-b); const i = (s.length-1)*p, lo = Math.floor(i); return s[lo] + (s[Math.min(lo+1,s.length-1)] - s[lo])*(i-lo); };
+const pertama = R.anggota.map(m => m.findIndex(v => v > A.kritis)).filter(i => i >= 0);
+const durKena = R.durasi_anggota.filter(d => d > 0);
+const kd = jamKe(Math.round(q(pertama, .5)) + 1), DUR50 = q(durKena, .5);
+const dk = window.POS.awlr.find(p => p.nama === 'Dayeuhkolot');
+document.getElementById('koord').innerHTML = `${f2(dk.lat).replace('-', '−')}°,<br>${f2(dk.lon)}°`;
+document.getElementById('ambang').innerHTML = `${f2(A.kritis)} m<br><span style="font-size:12px;font-weight:500;color:var(--redup)">status FFWS</span>`;
+const U = [
+  ['Peluang melewati Kritis', Math.round(R.peluang_ada_kritis), '%', `${durKena.length} dari ${R.durasi_anggota.length} skenario hujan`],
+  ['Air sampai Kritis', `${HARI[kd.getDay()].slice(0,3)} ${String(kd.getHours()).padStart(2,'0')}.00`, '', `${kd.getDate()} ${BLN[kd.getMonth()]}, median skenario`],
+  ['Lama banjir', '±' + f1(DUR50/24), 'hari', `rentang ${f1(q(durKena,.1)/24)}–${f1(q(durKena,.9)/24)} hari`],
+  ['Perkiraan genangan', G.luas_km2, 'km²', 'sekitar Dayeuhkolot'],
+  ['Tergenang > 3 hari', G.pesan.length, 'desa', 'disebut dalam pesan warga'],
+  ['Panjang ruas model', R.x_km[R.x_km.length-1], 'km', 'Majalaya sampai Dayeuhkolot']];
+document.getElementById('ubin').innerHTML = U.map(([s, a, e, k]) => `<div class="kartu ubin"><small>${s}</small><div class="angka">${a}<em>${e}</em></div><div class="ket">${k}</div></div>`).join('');
+
+// ---------- peta kecil ----------
+if (typeof L !== 'undefined'){
+  const pk = L.map('peta-kecil', {zoomControl:false, attributionControl:true, scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:16, attribution:'© OpenStreetMap'}).addTo(pk);
+  L.polyline(window.JALUR.lanjut, {color:'#8a949e', weight:3, dashArray:'5 5'}).addTo(pk);
+  L.polyline(window.JALUR.model, {color:'#2f78cc', weight:4}).addTo(pk);
+  window.POS.awlr.forEach(p => L.circleMarker([p.lat, p.lon], {radius:6, color:'#fff', weight:2, fillColor: p.nama === 'Dayeuhkolot' ? '#1e7a46' : '#44484f', fillOpacity:1}).addTo(pk).bindTooltip(p.nama, {direction:'top', offset:[0,-6]}));
+  pk.fitBounds(L.latLngBounds(window.JALUR.model.concat(window.JALUR.lanjut)).pad(0.08));
+}
+
+// ---------- sumber data ----------
+const SUMBER = [
+  ['Utama','TMA pos AWLR','Majalaya, Dayeuhkolot, Nanjung', {'Yang diambil':'Tinggi muka air tiap 10 menit, dan debit di Majalaya', 'Periode':'2017–Okt 2026 (Majalaya sejak 2016)', 'Kelebihan':'Rekaman panjang dan ambang status FFWS sudah tersedia', 'Keterbatasan':'Ada celah data; 2024 hanya 3.654 jam di Dayeuhkolot, dan awal 2025 ada nilai sensor yang tidak wajar', 'Dipakai di':'Kalibrasi, updating, validasi, dan batas hulu ruas'}],
+  ['Utama','Hujan 13 pos ARR','Hujan rata-rata DAS', {'Yang diambil':'Curah hujan tiap 10 menit, diubah menjadi per jam', 'Periode':'2017–Des 2026', 'Kelebihan':'Pos tersebar di DAS Citarum Hulu', 'Keterbatasan':'Banyak pos mati pada tahun tertentu, sehingga hujan DAS cenderung terlalu rendah', 'Dipakai di':'Masukan model fisika dan PINN'}],
+  ['Utama','Rating curve','Pasangan TMA–debit', {'Yang diambil':'Pengukuran TMA dan debit Dayeuhkolot', 'Periode':'2025–2026', 'Kelebihan':'Mengubah debit model menjadi TMA agar bisa dibandingkan dengan ambang FFWS', 'Keterbatasan':'Hanya dua tahun, padahal penurunan muka tanah terus mengubah datum sungai', 'Dipakai di':'Q = 0,196 (H + 0,83)^3,559'}],
+  ['Utama','FABDEM 30 m','Topografi tanpa hutan dan bangunan', {'Yang diambil':'Ketinggian permukaan tanah (Hawker dkk., 2022)', 'Periode':'Statis', 'Kelebihan':'Gratis dan bangunan sudah dihapus, cocok untuk dataran banjir', 'Keterbatasan':'Resolusi 30 m; tanggul kecil tidak terlihat; lisensi CC BY-NC-SA 4.0', 'Dipakai di':'Jalur sungai, perkiraan genangan, dan digital twin'}],
+  ['Saran pengembangan','Prakiraan hujan ensemble','Dari penyedia resmi', {'Yang diambil':'Belum dipakai. Uji memakai hujan teramati dan gangguan hujan sintetis', 'Kelebihan':'Rentang lama banjir dapat menyempit bila prakiraan hujan lebih tajam', 'Keterbatasan':'Ketersediaan tepat waktu belum terjamin', 'Dipakai di':'Masukan skenario hujan SURUT'}],
+  ['Saran pengembangan','Genangan teramati','Laporan RW dan citra', {'Yang diambil':'Batas genangan nyata per RW saat banjir', 'Kelebihan':'Peta genangan bisa dicocokkan dan diperbaiki', 'Keterbatasan':'Perlu kerja sama BPBD dan pengurus RW', 'Dipakai di':'Validasi perkiraan genangan'}]];
+const ks = document.getElementById('sumber'), rinci = document.getElementById('rinci');
+function pilihSumber(i){ [...ks.children].forEach((c, j) => c.classList.toggle('on', i === j)); const [j, n, s, d] = SUMBER[i];
+  rinci.innerHTML = `<span class="label">${n}</span><h3>${s}</h3><dl>${Object.entries(d).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`; }
+SUMBER.forEach(([j, n, s], i) => { const d = document.createElement('div'); d.className = 'kartu sumber'; d.innerHTML = `<span class="jenis">${j}</span><b>${n}</b><small>${s}</small>`; d.onclick = () => pilihSumber(i); ks.appendChild(d); });
+pilihSumber(0);
+
+// ---------- risiko ----------
+const RISIKO = [
+  ['Sensor AWLR atau pos hujan mati saat banjir','Sedang','Tinggi','Pembaruan dari pos lain, tanda mutu data di dashboard, dan model tetap berjalan dari hujan.'],
+  ['Peringatan palsu menurunkan kepercayaan','Sedang','Tinggi','Tampilkan peluang dan rentang, evaluasi tiap musim, dan jelaskan ketidakpastian di pesan.'],
+  ['Pesan dianggap berlebihan','Sedang','Sedang','Sertakan alasan dan efektivitas tindakan; uji pesan sebelum dipakai.'],
+  ['Pesan tidak sampai ke kelompok rentan','Tinggi','Tinggi','Kanal ganda (WhatsApp RW, masjid, SMS) dan kader RT sebagai penghubung.'],
+  ['Perubahan datum dan penampang sungai','Tinggi','Sedang','Pembaruan rating curve dan kalibrasi ulang tiap tahun.'],
+  ['Prakiraan hujan resmi tidak tersedia tepat waktu','Rendah','Sedang','Skenario sintetis sebagai cadangan, dan hal ini dijelaskan di pesan.'],
+  ['Tumpang tindih dengan peringatan resmi','Sedang','Tinggi','SURUT menjadi lapisan FFWS; status resmi tetap dari BBWS dan BPBD.']];
+document.getElementById('risiko').innerHTML = RISIKO.map(([r, k, d, m]) => `<details><summary><b>${r}</b><span class="tingkat ${k}">${k}</span><span class="tingkat ${d}">${d}</span><span class="panah">▾</span></summary><div class="mitigasi">${m}</div></details>`).join('');
+</script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -47,20 +168,23 @@ const S = T.sel_m / 1000, EX = 4, nx = T.nx, ny = T.ny;
 const zAt = (c, r) => { c = Math.max(0, Math.min(nx-1, Math.round(c))); r = Math.max(0, Math.min(ny-1, Math.round(r))); return T.z[r*nx + c]; };
 const P = (c, r, dz = 0) => new THREE.Vector3((c - (nx-1)/2)*S, (zAt(c, r) - T.zmin)/1000*EX + dz, (r - (ny-1)/2)*S);
 
-const canvas = document.getElementById('c');
+const wadah = document.getElementById('panggung'), canvas = document.getElementById('c');
+const ukuran = () => [wadah.clientWidth, wadah.clientHeight];
 const ren = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
-ren.setPixelRatio(window.devicePixelRatio); ren.setSize(innerWidth, innerHeight);
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#0e1a24'); scene.fog = new THREE.Fog('#0e1a24', 40, 90);
-const cam = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 300);
-cam.position.set(2.5, 17, 27);
-const ctl = new OrbitControls(cam, canvas); ctl.target.set(-1.5, 0, 0); ctl.update();
-scene.add(new THREE.HemisphereLight('#dfefff', '#3a3020', 0.9));
-const sun = new THREE.DirectionalLight('#fff4e0', 1.6); sun.position.set(-20, 25, 10); scene.add(sun);
+ren.setPixelRatio(window.devicePixelRatio); ren.setSize(...ukuran(), false);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#eef2ec'); scene.fog = new THREE.Fog('#eef2ec', 42, 95);
+const cam = new THREE.PerspectiveCamera(38, ukuran()[0]/ukuran()[1], 0.1, 300);
+const AWAL = [new THREE.Vector3(3, 21, 33), new THREE.Vector3(-1.5, 0, 0)];
+const posAwal = () => AWAL[1].clone().add(AWAL[0].clone().sub(AWAL[1]).multiplyScalar(Math.max(1, 1.2/cam.aspect)));
+cam.position.copy(posAwal());
+const ctl = new OrbitControls(cam, canvas); ctl.target.copy(AWAL[1]); ctl.enableDamping = true; ctl.update();
+scene.add(new THREE.HemisphereLight('#ffffff', '#5a5040', 1.0));
+const sun = new THREE.DirectionalLight('#fff4e0', 1.5); sun.position.set(-20, 25, 10); scene.add(sun);
 
 // medan
 const geo = new THREE.PlaneGeometry((nx-1)*S, (ny-1)*S, nx-1, ny-1); geo.rotateX(-Math.PI/2);
 const pos = geo.attributes.position, col = new Float32Array(pos.count*3);
-const warna = [[0,'#c9d7a6'],[25,'#a9c47f'],[60,'#7ea65a'],[150,'#5c8a45'],[300,'#7c7a55'],[500,'#9a8a6e'],[800,'#d8d2c6']];
+const warna = [[0,'#cfdcae'],[25,'#b1cb86'],[60,'#86ad60'],[150,'#64904b'],[300,'#807e59'],[500,'#9e8e72'],[800,'#dcd6ca']];
 const cc = warna.map(([h, w]) => [h, new THREE.Color(w)]);
 for (let i = 0; i < pos.count; i++){ const z = T.z[i]; pos.setY(i, (z - T.zmin)/1000*EX); const h = z - T.zmin;
   let k = cc.length-1; for (let j = 1; j < cc.length; j++) if (h < cc[j][0]) { k = j; break; }
@@ -72,28 +196,27 @@ scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors:true})
 // sungai
 function tabung(pts, r, bahan){ const cur = new THREE.CatmullRomCurve3(pts); const g = new THREE.TubeGeometry(cur, pts.length*4, r, 8, false); return new THREE.Mesh(g, bahan); }
 const ambil = (arr, k) => arr.filter((_, i) => i % k === 0 || i === arr.length-1);
-const ptsM = ambil(T.jalur, 4).map(([c, r]) => P(c, r, 0.06));
-const sungai = tabung(ptsM, 0.13, new THREE.MeshLambertMaterial({vertexColors:true}));
+const sungai = tabung(ambil(T.jalur, 4).map(([c, r]) => P(c, r, 0.06)), 0.13, new THREE.MeshLambertMaterial({vertexColors:true}));
 const sg = sungai.geometry; const nV = sg.attributes.position.count; const rad = 9; const seg = nV / rad;
 sg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nV*3), 3)); scene.add(sungai);
 scene.add(tabung(ambil(T.jalur_lanjut, 4).map(([c, r]) => P(c, r, 0.05)), 0.07, new THREE.MeshLambertMaterial({color:'#8a949e'})));
 const ramp = [[50,'#d6e6f8'],[150,'#7fb0e6'],[250,'#2f78cc'],[350,'#0d3f86']].map(([v,w]) => [v, new THREE.Color(w)]);
 function warnaQ(v){ if (v <= ramp[0][0]) return ramp[0][1]; for (let i = 1; i < ramp.length; i++) if (v <= ramp[i][0]) return ramp[i-1][1].clone().lerp(ramp[i][1], (v-ramp[i-1][0])/(ramp[i][0]-ramp[i-1][0])); return ramp[3][1]; }
 
-// penanda pos dan label
+// pos dan label
 const labels = document.getElementById('labels'), daftarLabel = [];
 function label(teks, v, kecil){ const d = document.createElement('div'); d.className = 'lab' + (kecil ? ' kecil' : ''); d.textContent = teks; labels.appendChild(d); daftarLabel.push([d, v]); return d; }
 for (const [nama, [c, r]] of Object.entries(T.pos)){ const p = P(c, r);
-  const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 12), new THREE.MeshLambertMaterial({color:'#ffffff'})); tiang.position.copy(p).add(new THREE.Vector3(0, 0.6, 0)); scene.add(tiang);
+  const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 12), new THREE.MeshLambertMaterial({color:'#1a1c20'})); tiang.position.copy(p).add(new THREE.Vector3(0, 0.6, 0)); scene.add(tiang);
   label('Pos ' + nama, p.clone().add(nama === 'Dayeuhkolot' ? new THREE.Vector3(-2.2, 0.2, 0.3) : new THREE.Vector3(0, 1.25, 0))); }
 for (const h of window.POS.hujan){ if (h.nama === 'Dayeuhkolot') continue; const c = (h.lon - T.lon0)/T.dlon, r = (T.lat0 - h.lat)/T.dlat; if (c < 0 || r < 0 || c > nx-1 || r > ny-1) continue;
-  const p = P(c, r, 0.12); const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshLambertMaterial({color:'#2b3a46'})); m.position.copy(p); scene.add(m);
+  const p = P(c, r, 0.12); const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshLambertMaterial({color:'#1e7a46'})); m.position.copy(p); scene.add(m);
   label(h.nama.split(' (')[0], p.clone().add(new THREE.Vector3(0, 0.2, 0)), true); }
 
 // tiang TMA di Dayeuhkolot
-const [dc, dr] = T.pos.Dayeuhkolot; const dk = P(dc, dr); const SK = 2.0, H0 = 4.5; // tiang mulai TMA 4,5 m; 1 m = 1,2 km tampilan
+const [dc, dr] = T.pos.Dayeuhkolot; const dk = P(dc, dr); const SK = 2.0, H0 = 4.5;
 const dasar = dk.clone().add(new THREE.Vector3(0.2, 0, 1.4));
-const kaca = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.5*SK, 24, 1, true), new THREE.MeshLambertMaterial({color:'#ffffff', transparent:true, opacity:.18, side:THREE.DoubleSide}));
+const kaca = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3.5*SK, 24, 1, true), new THREE.MeshLambertMaterial({color:'#ffffff', transparent:true, opacity:.35, side:THREE.DoubleSide}));
 kaca.position.copy(dasar).add(new THREE.Vector3(0, 1.75*SK, 0)); scene.add(kaca);
 const air = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1, 24), new THREE.MeshLambertMaterial({color:'#2f78cc'})); scene.add(air);
 for (const [v, w, n] of [[R.ambang.siaga1, '#c99700', 'P1'], [R.ambang.siaga2, '#e06c00', 'P2'], [R.ambang.kritis, '#c62828', 'Kritis']]){
@@ -105,33 +228,48 @@ const lblTMA = label('', dasar.clone());
 const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'], BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const t0 = new Date(R.terbit.replace(' ', 'T'));
 const _dk = R.durasi_anggota.filter(d => d > 0).sort((a,b) => a-b); const _i = (_dk.length-1)/2; const DUR50 = (_dk[Math.floor(_i)] + _dk[Math.ceil(_i)])/2;
+const f2 = x => x.toFixed(2).replace('.', ',');
 function status(h){ const a = R.ambang; return h >= a.kritis ? ['Kritis','#c62828'] : h >= a.siaga2 ? ['Peringatan 2','#e06c00'] : h >= a.siaga1 ? ['Peringatan 1','#c99700'] : ['Normal','#2e8b57']; }
+const iTengah = 8;
 function setJam(k){ const i = k-1, prof = R.q_profil[i], ca = sg.attributes.color;
   for (let s = 0; s < seg; s++){ const fx = s/(seg-1)*15, a = Math.floor(fx), b = Math.min(15, a+1); const c = warnaQ(prof[a] + (prof[b]-prof[a])*(fx-a));
     for (let j = 0; j < rad; j++) ca.setXYZ(s*rad + j, c.r, c.g, c.b); }
   ca.needsUpdate = true;
   const h = R.h_p50[i], [nm, w] = status(h); air.scale.y = Math.max(0.01, (h-H0)*SK); air.position.copy(dasar).add(new THREE.Vector3(0, (h-H0)*SK/2, 0));
   air.material.color.set(w === '#2e8b57' ? '#2f78cc' : w);
-  lblTMA.textContent = 'TMA ' + h.toFixed(2).replace('.', ',') + ' m'; daftarLabel.find(x => x[0] === lblTMA)[1] = dasar.clone().add(new THREE.Vector3(0, (h-H0)*SK + 0.7, 0));
+  lblTMA.textContent = 'TMA ' + f2(h) + ' m'; daftarLabel.find(x => x[0] === lblTMA)[1] = dasar.clone().add(new THREE.Vector3(0, (h-H0)*SK + 0.7, 0));
   const d = new Date(t0.getTime() + k*3600e3);
   document.getElementById('jlbl').textContent = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BLN[d.getMonth()] + ' pukul ' + String(d.getHours()).padStart(2,'0') + '.00 (+' + k + ' jam)';
-  document.getElementById('info').innerHTML = `<div class="w">TMA prakiraan Dayeuhkolot (median)</div><div class="v">${h.toFixed(2).replace('.', ',')} m <span class="stat" style="background:${w}">${nm}</span></div>
-   <div class="row"><span>Rentang 10–90%</span><b>${R.h_p10[i].toFixed(2).replace('.', ',')}–${R.h_p90[i].toFixed(2).replace('.', ',')} m</b></div>
-   <div class="row"><span>Peluang di atas Kritis</span><b>${Math.round(R.peluang_kritis[i])}%</b></div>
-   <div class="row"><span>Debit di Dayeuhkolot</span><b>${Math.round(prof[15])} m³/s</b></div>
-   <div class="row"><span>Debit di tengah ruas (15 km)</span><b>${Math.round(prof[8])} m³/s</b></div>
-   <div class="row"><span>Hujan DAS jam ini</span><b>${R.hujan[i].toFixed(1).replace('.', ',')} mm</b></div>
-   <div class="row"><span>Durasi banjir bila terjadi</span><b>± ${(DUR50/24).toFixed(1).replace('.', ',')} hari</b></div>`; }
+  document.getElementById('info').innerHTML = `<small class="atas">TMA prakiraan Dayeuhkolot (median)</small><div class="v">${f2(h)} m <span class="stat" style="background:${w}">${nm}</span></div>
+   <div class="baris"><span>Rentang 10–90%</span><b>${f2(R.h_p10[i])}–${f2(R.h_p90[i])} m</b></div>
+   <div class="baris"><span>Peluang di atas Kritis</span><b>${Math.round(R.peluang_kritis[i])}%</b></div>
+   <div class="baris"><span>Debit di Dayeuhkolot</span><b>${Math.round(prof[15])} m³/s</b></div>
+   <div class="baris"><span>Debit ${R.x_km[iTengah]} km dari Majalaya</span><b>${Math.round(prof[iTengah])} m³/s</b></div>
+   <div class="baris"><span>Hujan DAS jam ini</span><b>${R.hujan[i].toFixed(1).replace('.', ',')} mm</b></div>
+   <div class="baris"><span>Lama banjir bila terjadi</span><b>± ${(DUR50/24).toFixed(1).replace('.', ',')} hari</b></div>`;
+  document.querySelectorAll('#momen button').forEach(b => b.classList.toggle('on', MOMEN[b.dataset.m] === k)); }
+
+// momen penting
+const iPuncak = R.h_p50.indexOf(Math.max(...R.h_p50));
+let iSurut = R.h_p50.findIndex((v, i) => i > iPuncak && v < R.ambang.kritis); if (iSurut < 0) iSurut = 167;
+const MOMEN = {awal: 1, puncak: iPuncak + 1, surut: iSurut + 1};
 const sl = document.getElementById('sl'); const awal = +(new URLSearchParams(location.search).get('jam') || 40); sl.value = awal;
 sl.oninput = () => setJam(+sl.value); setJam(awal);
-let jalan = null; document.getElementById('play').onclick = () => { if (jalan) { clearInterval(jalan); jalan = null; return; } jalan = setInterval(() => { sl.value = (+sl.value % 168) + 1; setJam(+sl.value); }, 150); };
+const tPlay = document.getElementById('play'); let jalan = null;
+function henti(){ clearInterval(jalan); jalan = null; tPlay.classList.remove('on'); tPlay.textContent = 'Putar'; }
+tPlay.onclick = () => { if (jalan) return henti(); tPlay.classList.add('on'); tPlay.textContent = 'Jeda';
+  jalan = setInterval(() => { sl.value = (+sl.value % 168) + 1; setJam(+sl.value); }, 150); };
+document.querySelectorAll('#momen button').forEach(b => b.onclick = () => { henti(); sl.value = MOMEN[b.dataset.m]; setJam(+sl.value); });
+document.getElementById('ulang').onclick = () => { henti(); cam.position.copy(posAwal()); ctl.target.copy(AWAL[1]); ctl.update(); sl.value = 40; setJam(40); };
+const tLabel = document.getElementById('tlabel');
+tLabel.onclick = () => { tLabel.classList.toggle('on'); wadah.classList.toggle('tanpa-label', !tLabel.classList.contains('on')); };
 
 const v = new THREE.Vector3();
-function loop(){ ctl.update(); ren.render(scene, cam);
-  for (const [d, p] of daftarLabel){ v.copy(p).project(cam); d.style.left = ((v.x+1)/2*innerWidth) + 'px'; d.style.top = ((1-v.y)/2*innerHeight) + 'px'; d.style.display = v.z < 1 ? 'block' : 'none'; }
+function loop(){ ctl.update(); ren.render(scene, cam); const [W, H] = ukuran();
+  for (const [d, p] of daftarLabel){ v.copy(p).project(cam); d.style.left = ((v.x+1)/2*W) + 'px'; d.style.top = ((1-v.y)/2*H) + 'px'; d.style.display = v.z < 1 ? 'block' : 'none'; }
   requestAnimationFrame(loop); }
 loop();
-addEventListener('resize', () => { ren.setSize(innerWidth, innerHeight); cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); });
+new ResizeObserver(() => { const [W, H] = ukuran(); ren.setSize(W, H, false); cam.aspect = W/H; cam.updateProjectionMatrix(); }).observe(wadah);
 </script>
 </body>
 </html>

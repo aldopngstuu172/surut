@@ -1,16 +1,117 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SURUT – Prototipe Peringatan Dini Durasi Banjir</title>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURUT · Beranda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(135deg,#0b1a33,#123a6b);color:#eef3fb}
-.w{max-width:620px;padding:32px 24px}h1{font-size:44px;letter-spacing:6px;margin:0}
-p{color:#b9c8de;line-height:1.55}a.k{display:block;margin:14px 0;padding:18px 20px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff26;color:#fff;text-decoration:none}
-a.k:hover{background:#ffffff24}a.k b{display:block;font-size:19px;margin-bottom:4px}a.k span{color:#b9c8de;font-size:14.5px}
-small{color:#8ea3c0}
-</style></head><body><div class="w">
-<h1>SURUT</h1>
-<p>Prototipe peringatan dini durasi banjir Citarum Hulu berbasis <i>physics-informed neural network</i> (PINN) dan <i>Protective Action Decision Model</i>. Data yang ditampilkan adalah <i>replay</i> kejadian 10 April 2026.</p>
-<a class="k" href="dashboard/"><b>Dashboard</b><span>Ringkasan prakiraan, peta debit, perkiraan genangan, dan pesan untuk warga</span></a>
-<a class="k" href="digitaltwin/"><b>Digital twin 3D</b><span>Citarum Hulu dalam tiga dimensi dengan debit keluaran PINN per jam</span></a>
-<small>Karya LKTI LOKASI OU Festival 12. Topografi: FABDEM 30 m (CC BY-NC-SA 4.0). Peta dasar: © kontributor OpenStreetMap.</small>
-</div></body></html>
+.hero{background:#fff;border-bottom:1px solid var(--garis)}
+.hero .isi{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center;padding-top:44px;padding-bottom:48px}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;color:var(--hijau2);background:var(--hijau-muda);border-radius:6px;padding:4px 10px}
+.merek{font-size:64px;font-weight:800;letter-spacing:4px;line-height:1;margin:14px 0 10px;background:linear-gradient(90deg,var(--hijau) 10%,var(--air));-webkit-background-clip:text;background-clip:text;color:transparent}
+.slogan{font-weight:600;margin:0 0 18px}
+.hero p.teks{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.aksi{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.foto{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--garis)}
+.foto img{width:100%;aspect-ratio:2.2/1;object-fit:cover;background:#eef2ec}
+.foto .tag{position:absolute;left:14px;bottom:14px;background:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.foto .tag b{color:var(--hijau)}
+.tahap{position:relative;cursor:pointer;transition:border-color .15s}
+.tahap:hover{border-color:#c9cdc6}
+.tahap.on{border-color:var(--hijau);box-shadow:0 0 0 1px var(--hijau)}
+.tahap .no{position:absolute;top:14px;right:16px;font-size:11.5px;color:var(--redup)}
+.tahap h3{margin:0 0 4px}
+.tahap p{margin:0;font-size:12.5px;color:var(--redup)}
+.tahap:not(:last-child)::after{content:"";position:absolute;right:-15px;top:50%;width:16px;border-top:1px dashed #b9beb6}
+.rinci-tahap{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.rinci-tahap .ikon{margin:0}
+.rinci-tahap h3{margin:0 0 4px;font-size:16px}
+.rinci-tahap p{margin:0;color:var(--ink2);font-size:14px}
+@media (max-width:980px){.hero .isi{grid-template-columns:1fr;gap:28px}.merek{font-size:48px}.tahap::after{display:none}}
+</style>
+</head>
+<body data-akar="" data-hal="beranda">
+
+<section class="hero"><div class="isi">
+  <div>
+    <span class="chip">Institut Teknologi Bandung</span>
+    <div class="merek">SURUT</div>
+    <p class="slogan">Peringatan dini durasi banjir Citarum Hulu</p>
+    <p class="teks">Hampir setiap musim hujan, Dayeuhkolot, Baleendah, dan Bojongsoang terendam luapan Citarum. Pada April 2026, air bertahan di atas batas Kritis selama 146 jam, hampir enam hari.</p>
+    <p class="teks">Status peringatan yang ada hanya memberi tahu apakah air sudah tinggi. SURUT memprakirakan kapan air sampai batas Kritis, berapa lama banjir bertahan, dan wilayah mana yang kemungkinan tergenang. Angka itu lalu diubah menjadi pesan yang berbeda untuk tiap kelompok warga.</p>
+    <div class="aksi"><a class="tombol utama" href="dashboard/">Lihat dashboard</a><a class="tombol" href="digitaltwin/">Buka digital twin</a></div>
+  </div>
+  <div class="foto"><img src="gambar/hero_3d.jpg" alt="Digital twin 3D Citarum Hulu dari Majalaya ke Dayeuhkolot">
+    <div class="tag">Citarum Hulu · Majalaya–Dayeuhkolot · <b>replay 10 Apr 2026</b></div></div>
+</div></section>
+
+<section class="bagian"><div class="isi">
+  <div class="dua-kolom-judul">
+    <div><div class="alis">Cara kerja</div><h2>Dari hujan menjadi tindakan warga</h2></div>
+    <p class="pengantar">Klik tiap tahap untuk penjelasannya. Rumus dan hasil uji ada di <a href="teknis/">Detail Teknis</a>.</p>
+  </div>
+  <div class="kisi k4" id="tahap"></div>
+  <div class="kartu rinci-tahap" id="rinci-tahap"></div>
+</div></section>
+
+<section class="bagian putih"><div class="isi">
+  <div class="alis">Keunggulan</div><h2>Yang membedakan SURUT</h2>
+  <p class="pengantar">SURUT tidak menggantikan sistem peringatan resmi. SURUT menambah informasi yang paling dibutuhkan warga saat memutuskan mengungsi atau bertahan.</p>
+  <div class="kisi k3" id="fitur"></div>
+</div></section>
+
+<section class="bagian"><div class="isi">
+  <div class="dua-kolom-judul">
+    <div><div class="alis">Replay</div><h2>Kejadian terpanjang: 10–18 April 2026</h2></div>
+    <p class="pengantar">Prakiraan diterbitkan Jumat, 10 April 2026 pukul 05.00, sekitar 12 jam sebelum air melewati batas Kritis. Saat itu status masih Peringatan 1.</p>
+  </div>
+  <div class="kisi k6">
+    <div class="kartu ubin"><small>Kejadian di atas Kritis</small><div class="angka">97<em>kali</em></div><div class="ket">pos Dayeuhkolot, 2017–2026</div></div>
+    <div class="kartu ubin"><small>Lama di atas Kritis</small><div class="angka">146<em>jam</em></div><div class="ket">kejadian April 2026</div></div>
+    <div class="kartu ubin"><small>Peluang melewati Kritis</small><div class="angka">82<em>%</em></div><div class="ket">41 dari 50 skenario hujan</div></div>
+    <div class="kartu ubin"><small>Prakiraan lama banjir</small><div class="angka">±5,5<em>hari</em></div><div class="ket">teramati 131 jam dalam 7 hari prakiraan</div></div>
+    <div class="kartu ubin"><small>Perkiraan genangan</small><div class="angka">14<em>km²</em></div><div class="ket">sekitar Dayeuhkolot, umumnya 0,4–1 m</div></div>
+    <div class="kartu ubin"><small>Warga terdampak</small><div class="angka">19.408<em>jiwa</em></div><div class="ket">Kecamatan Dayeuhkolot (ANTARA, 2026)</div></div>
+  </div>
+  <div class="aksi"><a class="tombol utama" href="dashboard/">Putar ulang di dashboard</a><a class="tombol" href="teknis/">Lihat hasil uji</a></div>
+</div></section>
+
+<script src="situs.js"></script>
+<script>
+const IK = {
+  data:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18V9M10 18V5M16 18v-7M22 18H2"/></svg>',
+  model:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7l3 4M7 17l3-4M14 11l3-3M14 13l3 3"/></svg>',
+  jam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pesan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  ombak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 9c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.5-1.5 5-1M2 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.5-1.5 5-1"/></svg>',
+  rumus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 5H7l6 7-6 7h10"/></svg>',
+  kilat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  skenario:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c4-1 6-9 9-9s5 6 9 7"/><path d="M3 13c4-1 6-8 9-8s5 5 9 6" opacity=".5"/><path d="M3 21h18"/></svg>',
+  orang:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2c2.7.3 5 2.4 5 5.8"/></svg>',
+  lapis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>'
+};
+const TAHAP = [
+  ['data','Data','TMA dan hujan tiap jam','TMA dari pos AWLR Majalaya, Dayeuhkolot, dan Nanjung serta hujan dari 13 pos ARR milik BBWS Citarum. Data dicek mutunya, lalu dirata-ratakan per jam. Topografi memakai FABDEM 30 m.'],
+  ['model','PINN parametrik','Fisika yang diajarkan ke jaringan saraf','Model fisika terdiri atas kebasahan tanah, dua reservoir linear, dan gelombang difusi di sungai. Persamaannya diajarkan ke PINN, sehingga PINN cukup dilatih sekali lalu dipakai berulang. Sebelum menghitung, model disesuaikan dengan TMA teramati (updating).'],
+  ['jam','Prakiraan','Peluang, waktu, durasi, genangan','PINN menghitung 50 skenario hujan sekaligus. Dari situ SURUT menghitung peluang TMA melewati Kritis, kapan air sampai batas itu, berapa lama banjir bertahan, dan wilayah yang kemungkinan tergenang.'],
+  ['pesan','Pesan','Berbeda untuk tiap kelompok warga','Angka prakiraan disusun menjadi pesan berbasis dampak mengikuti Protective Action Decision Model: seberapa pasti, seberapa parah, kapan, dan apa yang harus dilakukan. Lansia, ibu hamil, dan pekerja harian mendapat tenggat dan anjuran yang berbeda.']];
+const kt = document.getElementById('tahap'), rt = document.getElementById('rinci-tahap');
+function pilihTahap(i){ [...kt.children].forEach((c, j) => c.classList.toggle('on', i === j)); const [ik, , jud, isi] = TAHAP[i];
+  rt.innerHTML = `<div class="ikon">${IK[ik]}</div><div><h3>${jud}</h3><p>${isi}</p></div>`; }
+TAHAP.forEach(([ik, nama, jud], i) => { const d = document.createElement('div'); d.className = 'kartu tahap';
+  d.innerHTML = `<span class="no">0${i+1}</span><div class="ikon">${IK[ik]}</div><h3>${nama}</h3><p>${jud}</p>`; d.onclick = () => pilihTahap(i); kt.appendChild(d); });
+pilihTahap(0);
+const FITUR = [
+  ['ombak','Durasi banjir, bukan hanya status','Warga tahu banjir kali ini bisa bertahan sekitar 5,5 hari, bukan hanya bahwa air sudah tinggi.'],
+  ['rumus','Taat hukum fisika','PINN dilatih dengan persamaan gelombang difusi. Galatnya hanya 1,78% terhadap model numerik.'],
+  ['kilat','Cepat untuk ensemble','467 kali lebih cepat per anggota daripada model numerik. Cukup dijalankan di server kecil tanpa GPU.'],
+  ['skenario','Jujur soal ketidakpastian','Peluang ditulis sebagai 41 dari 50 skenario hujan, lengkap dengan rentang lama banjir.'],
+  ['orang','Pesan untuk kelompok rentan','Tenggat pindah dihitung dari waktu banjir paling awal, persediaan dari durasi terpanjang.'],
+  ['lapis','Lapisan di atas FFWS','Status resmi tetap dari BBWS dan BPBD. SURUT menambah informasi waktu dan durasi.']];
+document.getElementById('fitur').innerHTML = FITUR.map(([ik, j, p]) => `<div class="kartu fitur"><div class="ikon">${IK[ik]}</div><h3>${j}</h3><p>${p}</p></div>`).join('');
+</script>
+</body>
+</html>

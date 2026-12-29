@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURUT · Detail Teknis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+<link rel="stylesheet" href="../style.css">
+<style>
+.daftar-isi{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.daftar-isi a{font-size:12.5px;font-weight:600;text-decoration:none;color:var(--ink2);border:1px solid var(--garis);border-radius:999px;padding:6px 12px;background:#fff}
+.daftar-isi a:hover{border-color:var(--hijau);color:var(--hijau)}
+.teks-gambar{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;align-items:start}
+.teks p{margin:0 0 12px;color:var(--ink2);font-size:14px}
+.teks p:last-child{margin:0}
+.rumus{font-family:Consolas,monospace;font-size:13px;background:var(--bg);border:1px solid var(--garis);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.lemah{border-left:4px solid var(--p2)}
+.lemah .angka{color:#b45500}
+.batas li{margin-bottom:8px;color:var(--ink2);font-size:14px}
+.pesan-k{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.pesan-k .kartu b{display:block;margin-bottom:4px}
+.pesan-k .kartu p{margin:0;font-size:13px;color:var(--ink2)}
+@media (max-width:980px){.teks-gambar,.pesan-k{grid-template-columns:1fr}}
+@media (max-width:640px){.tabel{font-size:12px}.tabel th,.tabel td{padding:8px 6px}.gulir{overflow-x:auto}}
+</style>
+</head>
+<body data-akar="../" data-hal="teknis">
+
+<div class="kepala"><div class="isi">
+  <div class="kiri"><div class="remah">Detail teknis</div>
+    <h1>Model, hasil uji, dan keterbatasan</h1>
+    <p>Semua angka berasal dari uji pada 24 kejadian banjir 2024–2026 di pos Dayeuhkolot, dengan prakiraan yang diterbitkan 6, 12, dan 24 jam sebelum Kritis.</p>
+    <div class="daftar-isi"><a href="#kerangka">Kerangka</a><a href="#model">Model</a><a href="#akurasi">Akurasi</a><a href="#ensemble">Ensemble dan kecepatan</a><a href="#pesan">Pesan warga</a><a href="#batas">Keterbatasan</a></div></div>
+  <div class="kotak-kecil"><small>Kejadian uji</small><b>24 kejadian<br>72 prakiraan</b></div>
+</div></div>
+
+<section class="bagian" id="kerangka"><div class="isi">
+  <div class="alis">Kerangka</div><h2>Dua pilar dan satu jembatan</h2>
+  <p class="pengantar">Pilar fisika mengolah hujan dan TMA menjadi prakiraan ensemble. Jembatan mengubah angka menjadi status, peluang, waktu mulai, dan durasi banjir. Pilar sosial memakai PADM dan data lapangan untuk menyusun pesan.</p>
+  <figure class="kartu"><img src="../gambar/alur_surut.png" alt="Kerangka berpikir dan alur kerja SURUT" loading="lazy"></figure>
+</div></section>
+
+<section class="bagian putih" id="model"><div class="isi">
+  <div class="alis">Model</div><h2>Dari model fisika ke PINN parametrik</h2>
+  <div class="teks-gambar">
+    <div class="teks">
+      <p>Model fisika terdiri atas tiga bagian: indeks kebasahan tanah, dua reservoir linear untuk aliran cepat dan aliran dasar, serta gelombang difusi 1D di ruas Majalaya–Dayeuhkolot yang diselesaikan dengan skema Crank–Nicolson.</p>
+      <p>Debit di Dayeuhkolot diubah menjadi TMA dengan rating curve dari data BBWS 2025–2026:</p>
+      <div class="rumus">Q = 0,196 (H + 0,83)<sup>3,559</sup></div>
+      <p>PINN parametrik berbentuk physics-informed DeepONet. Jaringan ini dilatih dengan physics loss dari persamaan gelombang difusi, tanpa satu pun pasangan data dari model numerik. Pelatihan butuh 40,2 menit di CPU laptop, dan galat relatifnya turun ke 1,78%.</p>
+    </div>
+    <figure class="kartu"><img src="../gambar/arsitektur_pinn.png" alt="Arsitektur PINN parametrik" loading="lazy"><figcaption>Arsitektur PINN parametrik dan alur pelatihannya.</figcaption></figure>
+  </div>
+  <div class="kisi k4" style="margin-top:18px">
+    <div class="kartu ubin"><small>NSE TMA latih</small><div class="angka">0,77 → 0,87</div><div class="ket">setelah kebasahan tanah ditambahkan</div></div>
+    <div class="kartu ubin"><small>Aliran dasar</small><div class="angka">±49<em>hari</em></div><div class="ket">skala waktu; air tanah menahan TMA tetap tinggi</div></div>
+    <div class="kartu ubin"><small>Galat PINN</small><div class="angka">1,78<em>%</em></div><div class="ket">terhadap model numerik, langkah ke-12.500</div></div>
+    <div class="kartu ubin"><small>Selisih TMA</small><div class="angka">0,021<em>m</em></div><div class="ket">rata-rata PINN vs model numerik</div></div>
+  </div>
+</div></section>
+
+<section class="bagian" id="akurasi"><div class="isi">
+  <div class="dua-kolom-judul">
+    <div><div class="alis">Akurasi</div><h2>PINN lebih jarang melewatkan banjir</h2></div>
+    <p class="pengantar">LSTM unggul di RMSE dan NSE, tetapi meremehkan puncak dan durasi. Untuk peringatan dini, banjir yang terlewat lebih berbahaya, sehingga CSI dan bias durasi lebih penting.</p>
+  </div>
+  <div class="kisi k4" style="margin-bottom:14px">
+    <div class="kartu ubin"><small>Kejadian terdeteksi</small><div class="angka">76<em>%</em></div><div class="ket">LSTM 60%</div></div>
+    <div class="kartu ubin"><small>CSI</small><div class="angka">0,52</div><div class="ket">LSTM 0,43; stabil di lead time 6, 12, 24 jam</div></div>
+    <div class="kartu ubin"><small>Bias durasi</small><div class="angka">+1,9<em>jam</em></div><div class="ket">LSTM −9,4 jam (terlalu pendek)</div></div>
+    <div class="kartu ubin lemah"><small>Kelemahan: FAR</small><div class="angka">0,34</div><div class="ket">sekitar sepertiga jam Kritis yang diprakirakan tidak terjadi</div></div>
+  </div>
+  <div class="kartu gulir">
+    <table class="tabel">
+      <thead><tr><th>Model</th><th class="n">RMSE (m)</th><th class="n">NSE median</th><th class="n">MAE puncak (m)</th><th class="n">Bias durasi (jam)</th><th class="n">POD</th><th class="n">CSI</th><th class="n">Terdeteksi</th></tr></thead>
+      <tbody>
+        <tr class="sorot"><td>PINN parametrik</td><td class="n">0,38</td><td class="n">0,72</td><td class="n">0,37</td><td class="n">+1,9</td><td class="n">0,71</td><td class="n">0,52</td><td class="n">76%</td></tr>
+        <tr><td>Model numerik</td><td class="n">0,39</td><td class="n">0,72</td><td class="n">0,37</td><td class="n">+2,0</td><td class="n">0,71</td><td class="n">0,52</td><td class="n">76%</td></tr>
+        <tr><td>LSTM</td><td class="n">0,33</td><td class="n">0,82</td><td class="n">0,40</td><td class="n">−9,4</td><td class="n">0,50</td><td class="n">0,43</td><td class="n">60%</td></tr>
+        <tr><td>Persistence</td><td class="n">0,94</td><td class="n">−0,90</td><td class="n">1,30</td><td class="n">−22,7</td><td class="n">0,04</td><td class="n">0,04</td><td class="n">3%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="kartu" style="margin-top:14px"><img src="../gambar/G2_contoh_prakiraan.png" alt="Contoh prakiraan TMA empat kejadian uji" loading="lazy"><figcaption>Contoh prakiraan TMA empat kejadian uji yang diterbitkan 12 jam sebelum Kritis.</figcaption></figure>
+</div></section>
+
+<section class="bagian putih" id="ensemble"><div class="isi">
+  <div class="alis">Ensemble dan kecepatan</div><h2>50 skenario hujan dalam sekejap</h2>
+  <div class="teks-gambar">
+    <div class="teks">
+      <p>Untuk kejadian 10–18 April 2026, prakiraan terbit saat TMA 6,02 m, masih Peringatan 1. Sebanyak 41 dari 50 skenario melewati Kritis. Bila banjir terjadi, median durasinya 133 jam atau sekitar 5,5 hari, dengan rentang 41–155 jam. Durasi teramati dalam 7 hari prakiraan adalah 131 jam.</p>
+      <p>Pada 24 kejadian uji, durasi teramati selalu berada di dalam rentang 10–90% ensemble. Namun, median lebar rentangnya masih 100 jam, sehingga rentang ini perlu dipersempit dengan prakiraan hujan yang lebih tajam.</p>
+      <p>PINN hanya butuh 0,115 ms per anggota. Model numerik butuh 53,6 ms bila dijalankan satu per satu, sehingga PINN 467 kali lebih cepat per anggota dan 24 kali lebih cepat daripada versi tervektorisasi.</p>
+    </div>
+    <figure class="kartu"><img src="../gambar/G4_ensemble_april2026.png" alt="Prakiraan ensemble 50 anggota kejadian April 2026" loading="lazy"><figcaption>Prakiraan ensemble 50 anggota untuk kejadian 10–18 April 2026.</figcaption></figure>
+  </div>
+  <div class="kisi k2" style="margin-top:14px">
+    <figure class="kartu"><img src="../gambar/G5_waktu_komputasi.png" alt="Waktu komputasi model numerik dan PINN" loading="lazy"><figcaption>Waktu komputasi untuk 1.200 anggota ensemble.</figcaption></figure>
+    <figure class="kartu"><img src="../gambar/G3_pelatihan_pinn.png" alt="Galat PINN selama pelatihan" loading="lazy"><figcaption>Galat relatif PINN terhadap model numerik selama pelatihan.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="bagian" id="pesan"><div class="isi">
+  <div class="alis">Pesan warga</div><h2>Tiga pesan untuk kejadian yang sama</h2>
+  <p class="pengantar">Ketiga pesan dirancang untuk menguji tahap PADM yang berbeda dan menjadi perlakuan pada survei uji pesan. Survei belum dijalankan, sehingga yang ditulis di sini masih hipotesis.</p>
+  <figure class="kartu"><img src="../gambar/pesan_peringatan.png" alt="Tiga jenis pesan peringatan untuk kejadian 10 April 2026" loading="lazy"></figure>
+  <div class="pesan-k">
+    <div class="kartu"><b>A · Cuaca umum</b><p>Hanya menyebut hujan lebat dan potensi banjir. Menarik perhatian, tetapi tanpa kepastian, waktu, atau tindakan.</p></div>
+    <div class="kartu"><b>B · Peluang</b><p>Menambahkan angka 82%. Diduga menaikkan persepsi ancaman, tetapi angka persen bisa ditafsirkan beragam.</p></div>
+    <div class="kartu"><b>C · Berbasis dampak</b><p>41 dari 50 skenario, waktu mulai Kritis, lama banjir, desa terdampak, dan tindakan per kelompok. Diduga menghasilkan niat bertindak tertinggi.</p></div>
+  </div>
+</div></section>
+
+<section class="bagian putih" id="batas"><div class="isi">
+  <div class="alis">Keterbatasan</div><h2>Yang belum dikerjakan</h2>
+  <ul class="batas">
+    <li>Peta genangan memakai DEM 30 m dan belum dicocokkan dengan genangan teramati.</li>
+    <li>Rating curve hanya dibangun dari data 2025–2026, padahal penurunan muka tanah terus mengubah datum sungai.</li>
+    <li>Uji memakai hujan teramati dan gangguan hujan sintetis, sehingga kinerja operasional akan lebih rendah.</li>
+    <li>Aliran balik dari Curug Jompong dan kolam retensi belum dimodelkan.</li>
+    <li>Data sosial baru mencakup 10 RW tanpa Dayeuhkolot, dan survei uji pesan belum dijalankan.</li>
+  </ul>
+</div></section>
+
+<script src="../situs.js"></script>
+</body>
+</html>

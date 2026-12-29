@@ -2,77 +2,59 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>SURUT – Dashboard Peringatan Dini Durasi Banjir</title>
+<title>SURUT · Dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="data/replay.js"></script>
 <script src="data/genangan.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+<link rel="stylesheet" href="../style.css">
 <style>
-:root{
-  --ink:#eef3fb; --ink2:#b4c1d6; --line:rgba(255,255,255,.10); --card:rgba(255,255,255,.05);
-  --biru:#5cc8ff; --obs:#f3f6fb;
-  --normal:#3fb37f; --p1:#e0b400; --p2:#ff8a3d; --kritis:#ff5a5f;
-}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px;
-  background:linear-gradient(180deg,#0c1834 0%,#081022 100%);min-height:100vh}
-.wrap{width:1440px;margin:0 auto;padding:0 0 26px}
-header{display:flex;align-items:center;gap:22px;padding:16px 24px;margin:18px 28px 0;border-radius:14px;
-  background:linear-gradient(110deg,#1347b8 0%,#2a6fe0 45%,#16a6c9 100%)}
-.logo{font-weight:800;font-size:28px;letter-spacing:4px;color:#fff;line-height:1}
-.logo small{display:block;font-size:11.5px;letter-spacing:.3px;font-weight:500;margin-top:5px;opacity:.9}
-.hdr-mid{flex:1;line-height:1.45;color:#fff}
-.hdr-mid b{font-size:17px}
-.hdr-mid span{font-size:13.5px;opacity:.92}
-.tabs{display:flex;gap:6px;background:rgba(5,18,45,.35);padding:5px;border-radius:11px}
-.tabs button{border:none;background:none;color:#fff;font:inherit;font-weight:600;font-size:14px;padding:8px 16px;border-radius:8px;cursor:pointer}
-.tabs button.on{background:#fff;color:#1347b8}
+:root{--obs:#1a1c20;--biru:#2f78cc}
 .hal{display:none}.hal.on{display:block}
-.grid{display:grid;gap:16px;padding:16px 28px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h3{margin:0 0 10px;font-size:15px;font-weight:600;color:#fff}
+main.isi{padding-top:18px;padding-bottom:44px}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--garis);border-radius:var(--r);padding:16px 18px}
+.card h3{margin:0 0 10px;font-size:15px;font-weight:700}
 .kpi{grid-template-columns:repeat(4,1fr)}
-.kp{border-top:4px solid var(--w)}
-.kp .lbl{font-size:13.5px;color:var(--ink2)}
-.big{font-size:34px;font-weight:700;line-height:1.15;margin:6px 0 4px;color:#fff}
-.sub{color:var(--ink2);font-size:13.5px;line-height:1.45}
-.stat{white-space:nowrap;display:inline-block;font-weight:700;font-size:13px;padding:2px 10px;border-radius:20px;color:#111;vertical-align:middle}
-.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--ink2);margin:0 0 6px}
+.kp{position:relative;overflow:hidden}
+.kp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--w)}
+.kp .lbl{font-size:12px;color:var(--redup)}
+.big{font-size:28px;font-weight:700;line-height:1.15;margin:8px 0 4px}
+.sub{color:var(--redup);font-size:12.5px;line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:12.5px;color:var(--ink2);margin:0 0 6px}
 .legend i{display:inline-block;width:20px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
-.legend i.band{height:11px;border:none;background:rgba(92,200,255,.35);border-radius:2px}
+.legend i.band{height:11px;border:none;background:rgba(47,120,204,.2);border-radius:2px}
 .legend i.dash{border-top-style:dashed}
 svg text{font-family:inherit}
 .rel{position:relative}
-.tip{position:absolute;pointer-events:none;background:#0d1b38;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;display:none;z-index:5;min-width:180px}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--garis);box-shadow:0 4px 14px rgba(0,0,0,.1);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;display:none;z-index:5;min-width:190px}
 .dua{grid-template-columns:1.55fr 1fr}
-#peta{height:560px;border-radius:10px;border:1px solid var(--line);background:#0b1730}
+#peta{height:540px;border-radius:8px;border:1px solid var(--garis);background:#253e60}
 .slider{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;color:var(--ink2)}
-.slider input{flex:1;accent-color:#5cc8ff}
-.slider button{border:none;background:#2a6fe0;color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font:inherit;font-weight:600}
-.qleg{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.slider input{flex:1;accent-color:var(--hijau)}
+.slider button{border:none;background:var(--hijau);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.qleg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:8px}
 .qleg .ramp{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#24508f,#3f8fe0,#5fd0f0,#dff9ff)}
-select{font:inherit;padding:8px 10px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:#0f1f3d;color:var(--ink);width:100%}
-.msg{margin-top:12px;border-left:4px solid var(--kritis);background:rgba(255,90,95,.10);border-radius:8px;padding:12px 14px;line-height:1.55;font-size:14.5px}
-.msg h4{margin:0 0 6px;font-size:16px;color:#fff}
+select{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--garis);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+.msg{margin-top:12px;border-left:4px solid var(--kritis);background:#fdf0ef;border-radius:8px;padding:12px 14px;line-height:1.55;font-size:14px}
+.msg h4{margin:0 0 6px;font-size:16px}
 .msg ul{margin:8px 0 0;padding-left:18px}
 .msg li{margin-bottom:3px}
-.leaflet-container{background:#0b1730}
-.leaflet-tooltip{background:rgba(10,22,45,.92);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:13px}
-.leaflet-tooltip-top:before{border-top-color:rgba(10,22,45,.92)}
-.leaflet-tooltip-left:before{border-left-color:rgba(10,22,45,.92)}
-.leaflet-control-attribution{background:rgba(10,22,45,.7)!important;color:#9fb0c6!important}
-.leaflet-control-attribution a{color:#cfe0f6!important}
+.leaflet-container{font-family:inherit}
+.leaflet-tooltip{background:#fff;color:var(--ink);border:1px solid var(--garis);font-size:12.5px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+@media (max-width:980px){.kpi{grid-template-columns:1fr 1fr}.dua{grid-template-columns:1fr}#peta{height:420px}}
 </style>
 </head>
-<body>
-<div class="wrap">
-<header>
-  <div class="logo">SURUT<small>Peringatan Dini Durasi Banjir</small></div>
-  <div class="hdr-mid"><b>Citarum – Pos Dayeuhkolot</b><br><span id="hdr-terbit"></span></div>
-  <div class="tabs"><button data-h="1">1 · Ringkasan</button><button data-h="2">2 · Peta dan pesan</button></div>
-</header>
-
+<body data-akar="../" data-hal="dashboard">
+<div class="kepala"><div class="isi">
+  <div class="kiri"><div class="remah">Dashboard · untuk petugas BBWS dan BPBD</div>
+    <h1>Citarum – Pos Dayeuhkolot</h1><p id="hdr-terbit"></p></div>
+  <div class="segmen tabs" style="align-self:center"><button data-h="1">1 · Ringkasan</button><button data-h="2">2 · Peta dan pesan</button></div>
+</div></div>
+<main class="isi">
 <!-- ================= HALAMAN 1 ================= -->
 <div class="hal on" id="hal1">
 <section class="grid kpi" id="kpi"></section>
@@ -118,8 +100,9 @@ select{font:inherit;padding:8px 10px;border:1px solid rgba(255,255,255,.2);borde
   </div>
 </section>
 </div>
-</div>
+</main>
 
+<script src="../situs.js"></script>
 <script>
 const R = window.REPLAY, J = window.JALUR;
 const K = R.ambang.kritis, P1 = R.ambang.siaga1, P2 = R.ambang.siaga2;
@@ -150,8 +133,8 @@ document.getElementById('hdr-terbit').textContent = 'Prakiraan terbit ' + fmt(t0
 const kd = jamKe(S.mulai50), kc = jamKe(S.mulai10);
 document.getElementById('kpi').innerHTML = `
  <div class="card kp" style="--w:${status(hNow)[1]}"><div class="lbl">TMA saat ini</div><div class="big">${f2(hNow)} m</div><div class="sub">${pill(hNow)} &nbsp;Kritis di ${f2(K)} m</div></div>
- <div class="card kp" style="--w:#7b6cff"><div class="lbl">Peluang melewati Kritis (7 hari)</div><div class="big">${Math.round(S.peluang)}%</div><div class="sub">${S.nK} dari ${S.nA} skenario hujan</div></div>
- <div class="card kp" style="--w:#16a6c9"><div class="lbl">Air sampai batas Kritis</div><div class="big">${HARI[kd.getDay()]}, ${jam(kd)}</div><div class="sub">${kd.getDate()} ${BLN[kd.getMonth()]}; paling cepat ${HARI[kc.getDay()]} ${jam(kc)}</div></div>
+ <div class="card kp" style="--w:#5b74d6"><div class="lbl">Peluang melewati Kritis (7 hari)</div><div class="big">${Math.round(S.peluang)}%</div><div class="sub">${S.nK} dari ${S.nA} skenario hujan</div></div>
+ <div class="card kp" style="--w:#2f78cc"><div class="lbl">Air sampai batas Kritis</div><div class="big">${HARI[kd.getDay()]}, ${jam(kd)}</div><div class="sub">${kd.getDate()} ${BLN[kd.getMonth()]}; paling cepat ${HARI[kc.getDay()]} ${jam(kc)}</div></div>
  <div class="card kp" style="--w:var(--kritis)"><div class="lbl">Lama banjir</div><div class="big">± ${f1(S.dur50/24)} hari</div><div class="sub">bisa ${f1(S.dur10/24)}–${f1(S.dur90/24)} hari</div></div>`;
 
 // ---------- grafik SVG ----------
@@ -161,11 +144,11 @@ function bingkai(id, ymin, ymax, yt, fmtY, padR = 26){
   const sv = document.getElementById(id); const W = sv.clientWidth, H = sv.clientHeight;
   const m = {l: 44, r: padR, t: 8, b: 24}; const X = k => m.l + (k + 72) / 240 * (W - m.l - m.r);
   const Y = v => m.t + (ymax - v) / (ymax - ymin) * (H - m.t - m.b);
-  for (const v of yt){ el('line', {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'rgba(255,255,255,.08)'}, sv);
-    el('text', {x:m.l-8, y:Y(v)+4, 'text-anchor':'end', 'font-size':12.5, fill:'#9fb0c8'}, sv).textContent = fmtY(v); }
+  for (const v of yt){ el('line', {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'#eceee9'}, sv);
+    el('text', {x:m.l-8, y:Y(v)+4, 'text-anchor':'end', 'font-size':12.5, fill:'#6b7079'}, sv).textContent = fmtY(v); }
   for (let k = -72; k <= 168; k += 24){ const d = jamKe(k);
-    el('text', {x:X(k), y:H-5, 'text-anchor':'middle', 'font-size':12.5, fill:'#9fb0c8'}, sv).textContent = HARI[d.getDay()].slice(0,3) + ' ' + d.getDate(); }
-  el('line', {x1:X(0), x2:X(0), y1:m.t, y2:H-m.b, stroke:'#b4c1d6', 'stroke-dasharray':'3 3'}, sv);
+    el('text', {x:X(k), y:H-5, 'text-anchor':'middle', 'font-size':12.5, fill:'#6b7079'}, sv).textContent = HARI[d.getDay()].slice(0,3) + ' ' + d.getDate(); }
+  el('line', {x1:X(0), x2:X(0), y1:m.t, y2:H-m.b, stroke:'#9aa0a8', 'stroke-dasharray':'3 3'}, sv);
   return {sv, W, H, m, X, Y};
 }
 const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
@@ -173,20 +156,20 @@ const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + 
 // TMA
 const g = bingkai('ch-tma', 4, 9.5, [4,5,6,7,8,9], v => v + ' m', 128);
 const kLalu = R.h_lalu.map((_, i) => i - 71);
-el('path', {d: path(R.h_p90.map((v,i)=>[g.X(i+1), g.Y(v)]).concat(R.h_p10.map((v,i)=>[g.X(i+1), g.Y(v)]).reverse())) + 'Z', fill:'rgba(92,200,255,.22)', stroke:'none'}, g.sv);
+el('path', {d: path(R.h_p90.map((v,i)=>[g.X(i+1), g.Y(v)]).concat(R.h_p10.map((v,i)=>[g.X(i+1), g.Y(v)]).reverse())) + 'Z', fill:'rgba(47,120,204,.18)', stroke:'none'}, g.sv);
 for (const [v, nama, c] of [[P1, 'Peringatan 1', css('--p1')], [P2, 'Peringatan 2', css('--p2')], [K, 'Kritis', css('--kritis')]]){
   el('line', {x1:g.m.l, x2:g.W-g.m.r, y1:g.Y(v), y2:g.Y(v), stroke:c, 'stroke-width':1.3, 'stroke-dasharray':'6 4'}, g.sv);
   el('text', {x:g.W-g.m.r+8, y:g.Y(v) + (nama==='Kritis' ? -2 : nama==='Peringatan 1' ? 12 : 5), 'font-size':13, fill:c, 'font-weight':600}, g.sv).textContent = nama; }
-el('path', {d: path(R.h_obs.map((v,i)=>[i+1, v]).filter(p=>p[1]!=null).map(p=>[g.X(p[0]), g.Y(p[1])])), fill:'none', stroke:'#9aa8bd', 'stroke-width':1.6, 'stroke-dasharray':'4 3'}, g.sv);
+el('path', {d: path(R.h_obs.map((v,i)=>[i+1, v]).filter(p=>p[1]!=null).map(p=>[g.X(p[0]), g.Y(p[1])])), fill:'none', stroke:'#8a9099', 'stroke-width':1.6, 'stroke-dasharray':'4 3'}, g.sv);
 el('path', {d: path(R.h_lalu.map((v,i)=>[g.X(kLalu[i]), g.Y(v)])), fill:'none', stroke: css('--obs'), 'stroke-width':2.2}, g.sv);
 el('path', {d: path(R.h_p50.map((v,i)=>[g.X(i+1), g.Y(v)])), fill:'none', stroke: css('--biru'), 'stroke-width':2.8}, g.sv);
-el('text', {x:g.X(0)+6, y:g.m.t+14, 'font-size':13, fill:'#dbe6f6'}, g.sv).textContent = 'Prakiraan terbit';
+el('text', {x:g.X(0)+6, y:g.m.t+14, 'font-size':13, fill:'#44484f'}, g.sv).textContent = 'Prakiraan terbit';
 const curT = el('line', {y1:g.m.t, y2:g.H-g.m.b, stroke:css('--biru'), 'stroke-width':1, opacity:.5}, g.sv);
 
 // peluang per jam
 const gp = bingkai('ch-pel', 0, 100, [0,50,100], v => v + '%', 128);
 const bw = Math.max(1, gp.X(1) - gp.X(0) - 0.6);
-R.peluang_kritis.forEach((v,i)=>{ if (v>0) el('rect', {x:gp.X(i+0.5), y:gp.Y(v), width:bw, height:gp.Y(0)-gp.Y(v), fill:'#7b8cff'}, gp.sv); });
+R.peluang_kritis.forEach((v,i)=>{ if (v>0) el('rect', {x:gp.X(i+0.5), y:gp.Y(v), width:bw, height:gp.Y(0)-gp.Y(v), fill:'#5b74d6'}, gp.sv); });
 
 // tooltip
 const tip = document.getElementById('tip');
@@ -208,19 +191,19 @@ g.sv.addEventListener('mouseleave', () => tip.style.display = 'none');
   const nol = R.durasi_anggota.filter(d => d===0).length; nb[0] -= nol;
   const cats = ['tidak', ...lab], vals = [nol, ...nb], ymax = Math.max(...vals) + 2, w = (W-m.l-m.r)/cats.length;
   vals.forEach((v,i) => { const x = m.l + i*w + 4, y = m.t + (ymax-v)/ymax*(H-m.t-m.b);
-    el('rect', {x, y, width:w-8, height:H-m.b-y, rx:3, fill: i===0 ? '#5a6a82' : '#7b8cff'}, sv);
-    if (v) el('text', {x:x+(w-8)/2, y:y-5, 'text-anchor':'middle', 'font-size':13, fill:'#eef3fb'}, sv).textContent = v;
-    el('text', {x:x+(w-8)/2, y:H-m.b+17, 'text-anchor':'middle', 'font-size':12.5, fill:'#b4c1d6'}, sv).textContent = cats[i]; });
-  el('text', {x:W/2, y:H-3, 'text-anchor':'middle', 'font-size':12.5, fill:'#b4c1d6'}, sv).textContent = 'hari di atas Kritis';
+    el('rect', {x, y, width:w-8, height:H-m.b-y, rx:3, fill: i===0 ? '#b3b8bf' : '#5b74d6'}, sv);
+    if (v) el('text', {x:x+(w-8)/2, y:y-5, 'text-anchor':'middle', 'font-size':13, fill:'#1a1c20'}, sv).textContent = v;
+    el('text', {x:x+(w-8)/2, y:H-m.b+17, 'text-anchor':'middle', 'font-size':12.5, fill:'#6b7079'}, sv).textContent = cats[i]; });
+  el('text', {x:W/2, y:H-3, 'text-anchor':'middle', 'font-size':12.5, fill:'#6b7079'}, sv).textContent = 'hari di atas Kritis';
   const xo = m.l + (Math.min(7, R.durasi_obs/24) + 1)*w;
-  el('line', {x1:xo, x2:xo, y1:m.t-6, y2:H-m.b, stroke:'#fff', 'stroke-width':1.6, 'stroke-dasharray':'4 3'}, sv);
-  el('text', {x:xo-6, y:m.t-8, 'text-anchor':'end', 'font-size':12.5, fill:'#fff'}, sv).textContent = `kejadian nyata: ${R.durasi_obs} jam`;
+  el('line', {x1:xo, x2:xo, y1:m.t-6, y2:H-m.b, stroke:'#1a1c20', 'stroke-width':1.6, 'stroke-dasharray':'4 3'}, sv);
+  el('text', {x:xo-6, y:m.t-8, 'text-anchor':'end', 'font-size':12.5, fill:'#1a1c20'}, sv).textContent = `kejadian nyata: ${R.durasi_obs} jam`;
 })();
 
 // ---------- peta ----------
 const ADA_PETA = typeof L !== 'undefined', LAPIS_GENANGAN = 'lapis_genangan_kedalaman.png';
-if (!ADA_PETA) document.getElementById('peta').innerHTML = '<div style="padding:20px;color:#9fb0c8">Peta perlu koneksi internet.</div>';
-const peta = ADA_PETA ? L.map('peta', {zoomControl:false}).setView([-7.0, 107.66], 11) : null;
+if (!ADA_PETA) document.getElementById('peta').innerHTML = '<div style="padding:20px;color:#fff">Peta perlu koneksi internet.</div>';
+const peta = ADA_PETA ? L.map('peta', {zoomControl:false, zoomSnap:0.25}).setView([-7.0, 107.66], 11) : null;
 ADA_PETA && L.imageOverlay('peta_dasar.png', [[-7.09995,107.49975],[-6.89996,107.81974]], {attribution:'Topografi: FABDEM 30 m'}).addTo(peta);
 ADA_PETA && L.imageOverlay(LAPIS_GENANGAN, window.GENANGAN.batas, {opacity:.8}).addTo(peta);
 ADA_PETA && L.polyline(J.lanjut, {color:'#8a949e', weight:3, opacity:.8, dashArray:'5 5'}).addTo(peta);
@@ -264,7 +247,7 @@ let jalan = null; document.getElementById('play').onclick = () => { if (jalan) {
 // ---------- halaman ----------
 function tampil(h){ document.querySelectorAll('.hal').forEach(e => e.classList.toggle('on', e.id === 'hal' + h));
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.h == h));
-  if (ADA_PETA && h == 2) peta.invalidateSize(); }
+  if (ADA_PETA && h == 2) { peta.invalidateSize(); peta.fitBounds(L.latLngBounds(J.model.concat(J.lanjut)).pad(0.06)); } }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tampil(b.dataset.h));
 tampil(new URLSearchParams(location.search).get('hal') || 1);
 </script>
