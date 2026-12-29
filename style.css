@@ -1,9 +1,9 @@
 /* SURUT – gaya bersama semua halaman */
 :root{
-  --bg:#f6f7f4; --kartu:#fff; --garis:#e3e5e1; --garis2:#eceee9;
+  --bg:#f5f7fa; --kartu:#fff; --garis:#e1e6ee; --garis2:#eaeef4;
   --ink:#1a1c20; --ink2:#44484f; --redup:#6b7079;
-  --hijau:#1e7a46; --hijau2:#15603a; --hijau-muda:#e8f3ec;
-  --air:#2f78cc; --air-muda:#e7f0fb;
+  --hijau:#1f6fb2; --hijau2:#17548a; --hijau-muda:#e7f1fb;
+  --air:#2f78cc; --teal:#3fb6c8; --air-muda:#e7f0fb;
   --normal:#2e8b57; --p1:#c99700; --p2:#e06c00; --kritis:#c62828;
   --r:10px;
 }
@@ -17,12 +17,11 @@ img{max-width:100%;display:block}
 /* ---------- kepala situs ---------- */
 .situs{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--garis)}
 .situs .isi{display:flex;align-items:center;gap:20px;height:66px}
-.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:800;font-size:24px;letter-spacing:2px}
-.logo svg{flex:none}
-.logo span{background:linear-gradient(90deg,var(--hijau),var(--air));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{display:flex;align-items:center;text-decoration:none}
+.logo img{height:34px;width:auto}
 .menu{display:flex;gap:2px;background:var(--bg);padding:4px;border-radius:999px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
 .menu a{color:var(--ink2);text-decoration:none;font-size:13px;font-weight:600;padding:8px 16px;border-radius:999px;white-space:nowrap}
-.menu a:hover{background:#ebede8}
+.menu a:hover{background:#e8edf4}
 .menu a.aktif{background:var(--hijau);color:#fff}
 .lencana{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--hijau2);background:var(--hijau-muda);border-radius:999px;padding:6px 12px;white-space:nowrap}
 .lencana::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hijau)}
@@ -106,7 +105,7 @@ h2{font-size:26px;line-height:1.25;margin:0 0 10px;font-weight:700}
 /* sumber data */
 .sumber-kisi{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
 .sumber{cursor:pointer;transition:border-color .15s}
-.sumber:hover{border-color:#c9cdc6}
+.sumber:hover{border-color:#c3cddb}
 .sumber.on{border-color:var(--hijau);box-shadow:0 0 0 1px var(--hijau)}
 .sumber .jenis{font-size:10.5px;font-weight:700;letter-spacing:.6px;color:var(--redup);text-transform:uppercase}
 .sumber.on .jenis{color:var(--hijau)}

@@ -15,7 +15,7 @@
 <style>
 .ubin-baris{padding:18px 0}
 .maket{display:grid;grid-template-columns:1fr 330px;gap:14px;padding-bottom:44px}
-.panggung{position:relative;height:600px;border:1px solid var(--garis);border-radius:var(--r);overflow:hidden;background:#eef2ec}
+.panggung{position:relative;height:600px;border:1px solid var(--garis);border-radius:var(--r);overflow:hidden;background:#eef3f8}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .alat{position:absolute;top:12px;left:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:3}
 .waktu{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.94);border:1px solid var(--garis);border-radius:8px;padding:8px 12px;font-size:13px}
@@ -130,7 +130,7 @@ if (typeof L !== 'undefined'){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:16, attribution:'© OpenStreetMap'}).addTo(pk);
   L.polyline(window.JALUR.lanjut, {color:'#8a949e', weight:3, dashArray:'5 5'}).addTo(pk);
   L.polyline(window.JALUR.model, {color:'#2f78cc', weight:4}).addTo(pk);
-  window.POS.awlr.forEach(p => L.circleMarker([p.lat, p.lon], {radius:6, color:'#fff', weight:2, fillColor: p.nama === 'Dayeuhkolot' ? '#1e7a46' : '#44484f', fillOpacity:1}).addTo(pk).bindTooltip(p.nama, {direction:'top', offset:[0,-6]}));
+  window.POS.awlr.forEach(p => L.circleMarker([p.lat, p.lon], {radius:6, color:'#fff', weight:2, fillColor: p.nama === 'Dayeuhkolot' ? '#1f6fb2' : '#44484f', fillOpacity:1}).addTo(pk).bindTooltip(p.nama, {direction:'top', offset:[0,-6]}));
   pk.fitBounds(L.latLngBounds(window.JALUR.model.concat(window.JALUR.lanjut)).pad(0.08));
 }
 
@@ -172,7 +172,7 @@ const wadah = document.getElementById('panggung'), canvas = document.getElementB
 const ukuran = () => [wadah.clientWidth, wadah.clientHeight];
 const ren = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
 ren.setPixelRatio(window.devicePixelRatio); ren.setSize(...ukuran(), false);
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#eef2ec'); scene.fog = new THREE.Fog('#eef2ec', 42, 95);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#eef3f8'); scene.fog = new THREE.Fog('#eef3f8', 42, 95);
 const cam = new THREE.PerspectiveCamera(38, ukuran()[0]/ukuran()[1], 0.1, 300);
 const AWAL = [new THREE.Vector3(3, 21, 33), new THREE.Vector3(-1.5, 0, 0)];
 const posAwal = () => AWAL[1].clone().add(AWAL[0].clone().sub(AWAL[1]).multiplyScalar(Math.max(1, 1.2/cam.aspect)));
@@ -210,7 +210,7 @@ for (const [nama, [c, r]] of Object.entries(T.pos)){ const p = P(c, r);
   const tiang = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 12), new THREE.MeshLambertMaterial({color:'#1a1c20'})); tiang.position.copy(p).add(new THREE.Vector3(0, 0.6, 0)); scene.add(tiang);
   label('Pos ' + nama, p.clone().add(nama === 'Dayeuhkolot' ? new THREE.Vector3(-2.2, 0.2, 0.3) : new THREE.Vector3(0, 1.25, 0))); }
 for (const h of window.POS.hujan){ if (h.nama === 'Dayeuhkolot') continue; const c = (h.lon - T.lon0)/T.dlon, r = (T.lat0 - h.lat)/T.dlat; if (c < 0 || r < 0 || c > nx-1 || r > ny-1) continue;
-  const p = P(c, r, 0.12); const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshLambertMaterial({color:'#1e7a46'})); m.position.copy(p); scene.add(m);
+  const p = P(c, r, 0.12); const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshLambertMaterial({color:'#1f6fb2'})); m.position.copy(p); scene.add(m);
   label(h.nama.split(' (')[0], p.clone().add(new THREE.Vector3(0, 0.2, 0)), true); }
 
 // tiang TMA di Dayeuhkolot

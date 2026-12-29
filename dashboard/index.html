@@ -144,7 +144,7 @@ function bingkai(id, ymin, ymax, yt, fmtY, padR = 26){
   const sv = document.getElementById(id); const W = sv.clientWidth, H = sv.clientHeight;
   const m = {l: 44, r: padR, t: 8, b: 24}; const X = k => m.l + (k + 72) / 240 * (W - m.l - m.r);
   const Y = v => m.t + (ymax - v) / (ymax - ymin) * (H - m.t - m.b);
-  for (const v of yt){ el('line', {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'#eceee9'}, sv);
+  for (const v of yt){ el('line', {x1:m.l, x2:W-m.r, y1:Y(v), y2:Y(v), stroke:'#eaeef4'}, sv);
     el('text', {x:m.l-8, y:Y(v)+4, 'text-anchor':'end', 'font-size':12.5, fill:'#6b7079'}, sv).textContent = fmtY(v); }
   for (let k = -72; k <= 168; k += 24){ const d = jamKe(k);
     el('text', {x:X(k), y:H-5, 'text-anchor':'middle', 'font-size':12.5, fill:'#6b7079'}, sv).textContent = HARI[d.getDay()].slice(0,3) + ' ' + d.getDate(); }

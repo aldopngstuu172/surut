@@ -8,29 +8,29 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-.hero{background:#fff;border-bottom:1px solid var(--garis)}
+.hero{background:linear-gradient(180deg,#fff 55%,#f0f6fc);border-bottom:1px solid var(--garis)}
 .hero .isi{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center;padding-top:44px;padding-bottom:48px}
 .chip{display:inline-block;font-size:11.5px;font-weight:600;color:var(--hijau2);background:var(--hijau-muda);border-radius:6px;padding:4px 10px}
-.merek{font-size:64px;font-weight:800;letter-spacing:4px;line-height:1;margin:14px 0 10px;background:linear-gradient(90deg,var(--hijau) 10%,var(--air));-webkit-background-clip:text;background-clip:text;color:transparent}
+.merek{width:330px;max-width:80%;margin:18px 0 14px}
 .slogan{font-weight:600;margin:0 0 18px}
 .hero p.teks{color:var(--ink2);font-size:14px;margin:0 0 14px}
 .aksi{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
 .foto{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--garis)}
-.foto img{width:100%;aspect-ratio:2.2/1;object-fit:cover;background:#eef2ec}
+.foto img{width:100%;aspect-ratio:2.2/1;object-fit:cover;background:#eef3f8}
 .foto .tag{position:absolute;left:14px;bottom:14px;background:#fff;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .foto .tag b{color:var(--hijau)}
 .tahap{position:relative;cursor:pointer;transition:border-color .15s}
-.tahap:hover{border-color:#c9cdc6}
+.tahap:hover{border-color:#c3cddb}
 .tahap.on{border-color:var(--hijau);box-shadow:0 0 0 1px var(--hijau)}
 .tahap .no{position:absolute;top:14px;right:16px;font-size:11.5px;color:var(--redup)}
 .tahap h3{margin:0 0 4px}
 .tahap p{margin:0;font-size:12.5px;color:var(--redup)}
-.tahap:not(:last-child)::after{content:"";position:absolute;right:-15px;top:50%;width:16px;border-top:1px dashed #b9beb6}
+.tahap:not(:last-child)::after{content:"";position:absolute;right:-15px;top:50%;width:16px;border-top:1px dashed #b3bfcf}
 .rinci-tahap{margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
 .rinci-tahap .ikon{margin:0}
 .rinci-tahap h3{margin:0 0 4px;font-size:16px}
 .rinci-tahap p{margin:0;color:var(--ink2);font-size:14px}
-@media (max-width:980px){.hero .isi{grid-template-columns:1fr;gap:28px}.merek{font-size:48px}.tahap::after{display:none}}
+@media (max-width:980px){.hero .isi{grid-template-columns:1fr;gap:28px}.merek{width:250px}.tahap::after{display:none}}
 </style>
 </head>
 <body data-akar="" data-hal="beranda">
@@ -38,7 +38,7 @@
 <section class="hero"><div class="isi">
   <div>
     <span class="chip">Institut Teknologi Bandung</span>
-    <div class="merek">SURUT</div>
+    <img class="merek" src="gambar/logo_surut.png" alt="SURUT">
     <p class="slogan">Peringatan dini durasi banjir Citarum Hulu</p>
     <p class="teks">Hampir setiap musim hujan, Dayeuhkolot, Baleendah, dan Bojongsoang terendam luapan Citarum. Pada April 2026, air bertahan di atas batas Kritis selama 146 jam, hampir enam hari.</p>
     <p class="teks">Status peringatan yang ada hanya memberi tahu apakah air sudah tinggi. SURUT memprakirakan kapan air sampai batas Kritis, berapa lama banjir bertahan, dan wilayah mana yang kemungkinan tergenang. Angka itu lalu diubah menjadi pesan yang berbeda untuk tiap kelompok warga.</p>
